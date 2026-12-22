@@ -19,3 +19,6 @@ paper/**/main.log
 paper/**/*.fls
 paper/**/*.fdb_latexmk
 missfont.log
+
+# Build notes, kept local
+/algha_go_lite.md
