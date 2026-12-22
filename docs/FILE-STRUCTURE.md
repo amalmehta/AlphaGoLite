@@ -3,7 +3,6 @@
 ```
 AlphaGoLite/
 ├── README.md                     what it is, screenshots, links
-├── algha_go_lite.md              the project brief
 ├── docs/
 │   ├── INSTRUCTIONS.md           setup, run, use, retrain, test
 │   ├── SYSTEM-DESIGN.md          architecture, flows, decisions, limits

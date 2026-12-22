@@ -25,4 +25,3 @@ flowchart LR
 - [Instructions](docs/INSTRUCTIONS.md): build and run the app, how to play, how to retrain
 - [System design](docs/SYSTEM-DESIGN.md): architecture, flows, decisions, limits
 - [File structure](docs/FILE-STRUCTURE.md): what's where
-- [Project brief](algha_go_lite.md)
