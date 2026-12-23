@@ -97,8 +97,9 @@ def play_match(weights_a, weights_b, n_games, sims, seed, threads=2, temp_moves=
     active = list(range(n_games))
     while active:
         for who in (0, 1):  # 0 = A to move, 1 = B to move
-            idx = [i for i in active
-                   if ((positions[i].to_play == 1) == a_black[i]) == (who == 0)]
+            # A's move may just have ended a game: B must not get another turn in it
+            idx = [i for i in active if not positions[i].is_over()
+                   and ((positions[i].to_play == 1) == a_black[i]) == (who == 0)]
             if not idx:
                 continue
             roots = run_searches([positions[i] for i in idx], evs[who], sims, pass_rule=rules[who])

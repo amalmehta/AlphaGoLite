@@ -139,3 +139,39 @@ def test_search_mask_allows_passing_back_when_ahead():
     assert p.search_mask()[PASS]
     q = setup(black=[], white=["E5"], to_play=WHITE).play(PASS)  # black behind
     assert not q.search_mask()[PASS]
+
+
+# --- evaluation matches -------------------------------------------------------
+
+def _match(monkeypatch, choose, n_games=4):
+    """Run play_match with scripted moves instead of a network and search."""
+    from types import SimpleNamespace
+
+    from alphago_lite import selfplay
+
+    def searches(positions, side, sims, **kw):
+        assert not any(p.is_over() for p in positions), "asked for a move after the game ended"
+        roots = []
+        for p in positions:
+            visits = np.zeros(82)
+            visits[choose(side, p)] = 1
+            roots.append(SimpleNamespace(N=visits))
+        return roots
+
+    monkeypatch.setattr(selfplay, "load_net", lambda w: w)
+    monkeypatch.setattr(selfplay, "Evaluator", lambda net: net)
+    monkeypatch.setattr(selfplay, "run_searches", searches)
+    return selfplay.play_match("A", "B", n_games, 1, seed=0)
+
+
+def test_match_stops_at_the_second_pass(monkeypatch):
+    # B always answers a finished game with a stone; it must never get the chance.
+    first_empty = lambda p: next(i for i in range(81) if p.board[i] == 0)
+    assert _match(monkeypatch, lambda side, p: PASS) == 2  # empty board: white wins on komi
+    _match(monkeypatch, lambda side, p: PASS if side == "A" or p.passes else first_empty(p))
+
+
+def test_match_result_does_not_depend_on_which_side_is_a(monkeypatch):
+    # Black plays one stone and then everyone passes: black owns the board in every game.
+    choose = lambda side, p: 40 if p.move_count == 0 else PASS
+    assert _match(monkeypatch, choose) == 2
