@@ -1,5 +1,8 @@
 # I-01 findings — fresh 32-simulation replay (run 2026-10-18, 695 s wall time)
 
+> **Superseded by [experiment 03](../03_match_endings/findings.md).** This replay also swapped which network was side A,
+> and the match code favored side B. Rescored, the fresh replay gives 0.527 and the log 0.544: no real difference.
+
 All numbers from `results/replay32.json` (20 pairs, 800 games), compared with `data/consecutive.json` (64-sim replay)
 and `data/metrics.json` (training log, 32 sims), same pairs (generations 24→44).
 

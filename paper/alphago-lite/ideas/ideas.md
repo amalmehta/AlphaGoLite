@@ -7,7 +7,7 @@
 ## Ranked ideas
 | # | Idea | Type | Impact | Effort | Compute | Literature | Status |
 |---|---|---|---|---|---|---|---|
-| I-01 | Re-run the log's 32-sim consecutive matches with fresh seeds | evidence | High | 1 h | ≈ 10 min | no close match in searched sources (not proof of novelty) | done — undercuts claim |
+| I-01 | Re-run the log's 32-sim consecutive matches with fresh seeds | evidence | High | 1 h | ≈ 10 min | no close match in searched sources (not proof of novelty) | done — led to experiment 03 |
 | I-02 | Search-depth sweep: measured gap vs. simulations per move | evidence | High | 1.5 h | ≈ 20 min | related work: wu2019strength, liu2020strength | proposed |
 | I-03 | Disclose that the code was also written with an AI assistant | writing | High | 15 min | none | related work: sherwood2026agents | applied |
 | I-04 | Position against recent limited-compute and anchored evaluations | reviewer | High | 1 h | none | related work: braun2026efficient, sherwood2026agents, lanctot2023vase | applied |
@@ -37,7 +37,8 @@
   self-play found no study of this failure (see Literature searched).
 - **Status:** done — see [findings](experiments/01_fresh_32sim_replay/findings.md). Fresh 32-sim replay: 0.571
   (457/800), higher than the log's 0.492 on the same pairs (z = 3.16) and not lower than the 64-sim replay (0.537).
-  The "too-shallow matches" explanation is not supported; paper text not yet changed (awaiting the author).
+  The "too-shallow matches" explanation is not supported. [Experiment 03](experiments/03_match_endings/findings.md) found
+  the cause: match code that let side B play on after a game had ended. Paper text corrected.
 
 ### I-02 · Search-depth sweep: measured gap vs. simulations per move
 - **Type:** evidence · **Impact:** High · **Effort:** 1.5 h · **Compute:** ≈ 20 min (5 pairs four apart × 40 games at 16/32/64/128 sims)
@@ -179,3 +180,5 @@ All queries were topic keywords run with `--guard-text aaai27/sections`; no draf
 - 2026-10-18 — I-03, I-04 applied (§7 disclosure, §2 positioning, 3 verified references).
 - 2026-10-18 — I-01 run (695 s): fresh 32-sim replay 457/800 = 0.571 vs log 0.492 (z = 3.16) and 64-sim replay 0.537.
   **Undercuts** the paper's "too-shallow matches" explanation; reported to the author before any claim edit.
+- 2026-12-23 — experiment 03: all 193 matches replayed from their seeds and rescored. The false decline was a one-sided
+  ending in `play_match`, not search depth or chance. Paper, figures and values updated.
