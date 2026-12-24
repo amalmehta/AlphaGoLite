@@ -1,19 +1,21 @@
 \section{Limitations and Conclusion}
 \paragraph{Limitations.}
-This is one training run with one seed, on 9$\times$9 Go, with a small network. We do not know how often
-chained Elo misleads in other runs, games or network sizes; the analysis of noise is general, but the size
-of the effect of shallow evaluation may not be. We compared only 32 and 64 simulations a move, and replayed only
-generations 24--44. On a single pair, the log and the replay differ by less than the noise, so the attribution
-rests on the aggregate. Wall-clock times were measured on a
+This is one training run with one seed, on 9$\times$9 Go, with a small network. The bug is ours, and we do not
+know how often other pipelines contain one like it; the argument that a chained sum amplifies a shared error is
+general, but its size here is not. We rescored the games as they were played, so in games that went on, the moves
+after the true ending are ignored rather than replaced. We compared only 32 and 64 simulations a move, over
+generations 24--44, so a smaller effect of search depth remains possible.
+Wall-clock times were measured on a
 machine shared with other work. We played no games against humans, and the GNU~Go comparison used a single
 setting.
 
 \paragraph{Conclusion.}
 On a small AlphaZero run, summing Elo from short matches between consecutive generations suggested a
-stall and decline. Anchored head-to-head games showed steady improvement. The disagreement is too large to
-be match noise alone. Replaying the same consecutive matches with more search per move recovered the
-correct direction and agreed with the anchored games. For small runs we recommend evaluating at least at
-deployment search depth, and tracking scores against a few fixed anchors, which costs little. The training pipeline, the evaluation data and the identical-across-runtimes engine are
+stall and decline. Anchored head-to-head games showed steady improvement. The difference came from neither
+chance nor shallow search, but from match code that let one side play on after a game had ended. The error was too
+small to notice in any single match, and the chained sum added it up at every generation. For small runs we
+recommend testing the match code for symmetry, and tracking scores against a few fixed anchors, which costs
+little. The training pipeline, the evaluation data and the identical-across-runtimes engine are
 released with the paper \TODO{add the anonymized artifact link for review; the public repository URL for camera-ready}.
 
 \paragraph{Use of AI tools.}

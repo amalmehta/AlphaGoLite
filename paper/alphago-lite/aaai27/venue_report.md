@@ -1,5 +1,8 @@
 # Venue report — AAAI-27 workshop draft (updated 2026-10-18, after the consecutive replay)
 
+> 2026-12-23: the explanation in item 1 below was wrong. Experiment 03 traced the false decline to the match code, and
+> the paper now says so. The main text ends on page 5 of 7.
+
 ## Checks (`check_paper.py`, run with `--regenerate`)
 See `checks.md` for the latest table. Status at this draft:
 

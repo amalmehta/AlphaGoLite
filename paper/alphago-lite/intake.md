@@ -52,3 +52,8 @@ export logs (Core ML / ONNX parity).
 ## Update 2026-10-18
 - C3 refined by the consecutive replay (`data/consecutive.json`): chained Elo misled mainly because the per-generation matches used 32 simulations (plus noise), not because adjacent generations are inherently hard to compare.
 - C6 now measured (`bench/`): identical root visits on all 15 positions across PyTorch, Core ML and ONNX Runtime Web.
+
+## Update 2026-12-23
+- C3's cause corrected (experiment 03): the match code let side B play on after a game ended, and the newer network was
+  side A in the log. Search depth and chance are ruled out as the main cause. The C2 and C3 counts above are the recorded ones;
+  rescored, 44 beats 39 in 50/80 and 34 beats 25 in 67/80.

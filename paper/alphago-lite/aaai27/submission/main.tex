@@ -92,42 +92,72 @@
 \newcommand{\valEvalSims}{32}
 \newcommand{\valStepSE}{55}
 \newcommand{\valWalkSD}{364}
-\newcommand{\valHTtfVsTf}{66/80}
+\newcommand{\valHTtfVsTf}{67/80}
 \newcommand{\valHTtfVsNt}{79/80}
 \newcommand{\valHFfVsTtf}{59/80}
-\newcommand{\valHFfVsTn}{46/80}
+\newcommand{\valHFfVsTn}{50/80}
 \newcommand{\valHFfVsZero}{79/80}
 \newcommand{\valHFfVsNt}{78/80}
 \newcommand{\valAnchoredPairs}{30}
 \newcommand{\valAnchoredGames}{1,200}
 \newcommand{\valAnchoredSims}{64}
 \newcommand{\valHtoHGames}{2,080}
-\newcommand{\valAnchorScores}{0, 0, 1, 0, 0, 0, 2, 6, 6, 8, 16}
-\newcommand{\valStepFourWr}{0.786}
-\newcommand{\valStepElo}{57}
-\newcommand{\valStepWr}{0.581}
-\newcommand{\valStepWrLo}{0.567}
-\newcommand{\valStepWrHi}{0.595}
-\newcommand{\valPMisorderOne}{0.15}
-\newcommand{\valPMisorderNine}{$1\times10^{-3}$}
-\newcommand{\valBTChiSq}{323}
+\newcommand{\valAnchorScores}{2, 1, 2, 1, 0, 1, 2, 6, 6, 8, 16}
+\newcommand{\valStepFourWr}{0.739}
+\newcommand{\valStepElo}{45}
+\newcommand{\valStepWr}{0.565}
+\newcommand{\valStepWrLo}{0.551}
+\newcommand{\valStepWrHi}{0.578}
+\newcommand{\valPMisorderOne}{0.21}
+\newcommand{\valPMisorderNine}{$7\times10^{-3}$}
+\newcommand{\valBTChiSq}{313}
 \newcommand{\valBTMatches}{41}
 \newcommand{\valBTFree}{17}
 \newcommand{\valConsPairs}{20}
 \newcommand{\valConsFrom}{24}
-\newcommand{\valConsWr}{0.537}
-\newcommand{\valConsWrLo}{0.503}
-\newcommand{\valConsWrHi}{0.572}
+\newcommand{\valConsWr}{0.521}
+\newcommand{\valConsWrLo}{0.487}
+\newcommand{\valConsWrHi}{0.556}
 \newcommand{\valConsWrLog}{0.493}
-\newcommand{\valLateStepWr}{0.547}
-\newcommand{\valLateStepWrLo}{0.529}
-\newcommand{\valLateStepWrHi}{0.565}
-\newcommand{\valLateStepElo}{33}
-\newcommand{\valReplayChain}{+159}
-\newcommand{\valHtoHEloTtfTf}{+269}
-\newcommand{\valDropZ}{$-$3.9}
-\newcommand{\valDropExpect}{+295}
-\newcommand{\valReplayChainAll}{+551}
+\newcommand{\valLateStepWr}{0.541}
+\newcommand{\valLateStepWrLo}{0.523}
+\newcommand{\valLateStepWrHi}{0.559}
+\newcommand{\valLateStepElo}{29}
+\newcommand{\valReplayChain}{+36}
+\newcommand{\valHtoHEloTtfTf}{+285}
+\newcommand{\valDropZ}{$-$3.7}
+\newcommand{\valDropExpect}{+259}
+\newcommand{\valFreshWr}{0.527}
+\newcommand{\valFreshWrLo}{0.493}
+\newcommand{\valFreshWrHi}{0.562}
+\newcommand{\valLogFixWr}{0.544}
+\newcommand{\valLogFixWrLo}{0.509}
+\newcommand{\valLogFixWrHi}{0.578}
+\newcommand{\valConsWrRec}{0.537}
+\newcommand{\valFreshWrRec}{0.571}
+\newcommand{\valGapZRec}{3.2}
+\newcommand{\valGapZFix}{$-$0.7}
+\newcommand{\valPooledWr}{0.531}
+\newcommand{\valPooledWrLo}{0.511}
+\newcommand{\valPooledWrHi}{0.551}
+\newcommand{\valFixNineteen}{+1,315}
+\newcommand{\valFixTwentyFive}{+1,807}
+\newcommand{\valFixThirtyFour}{+1,896}
+\newcommand{\valFixFinal}{+2,324}
+\newcommand{\valFixRise}{+89}
+\newcommand{\valBiasTotal}{2,072}
+\newcommand{\valBiasStep}{47}
+\newcommand{\valRescMatches}{125}
+\newcommand{\valRescGames}{5,440}
+\newcommand{\valRescFlips}{208}
+\newcommand{\valRescFlipsA}{0}
+\newcommand{\valLogGames}{1,760}
+\newcommand{\valLogResumed}{399}
+\newcommand{\valLogFlips}{111}
+\newcommand{\valAnchFlips}{43}
+\newcommand{\valCheckFlips}{6}
+\newcommand{\valCheckGames}{880}
+\newcommand{\valReplayChainAll}{+318}
 \newcommand{\valLogChainAll}{$-$114}
 \newcommand{\valGnuWins}{0/40}
 \newcommand{\valGnuSims}{400}
@@ -165,12 +195,15 @@ generations~19 and~25, yet in direct matches generation~34 beat them in \valHTtf
 games.
 Anchored matches against fixed earlier and later generations (\valHtoHGames{} games) show steady
 improvement throughout.
-Match noise contributes, but cannot explain the size of the error. Replaying the same consecutive
-matches with more search per move recovers the correct direction and agrees with the anchored games. In
-this run, chained Elo misled mainly because the per-generation matches were too cheap.
+The cause was a bug in our own match code. When one side's pass ended a game, the other side still got a
+turn and could play on. The newer network was always on the side that could not, and lost \valLogFlips{} of
+\valLogGames{} evaluation games it had won. The bug costs about \valBiasStep{} Elo a generation, less than the
+noise of one match, but a chained sum adds it up \valNGens{} times. Replaying every match from its original
+seeds and scoring each game where it ended removes the decline. Matches between distant generations barely
+noticed the bug, because it only changes close games.
 We describe the laptop-scale training pipeline, whose rules and search we verified to produce identical
 results in Python, Swift and the browser. We also report an external calibration: the final network won
-\valGnuWins{} games against GNU~Go at its weakest level. Finally, we recommend a cheap anchored protocol
+\valGnuWins{} games against GNU~Go at its weakest level. Finally, we recommend a cheap protocol
 for evaluating small runs.
 \end{abstract}
 \section{Introduction}
@@ -196,11 +229,10 @@ generation~34 in \valHFfVsTtf{}.
 \begin{itemize}
   \item An evaluation of a complete small run against fixed anchors (\valHtoHGames{} games), showing steady
         improvement where chained Elo shows a decline (Figure~\ref{fig:elo}).
-  \item An analysis of why chained Elo failed. Match noise grows with the number of generations, but the
-        observed drop lies \valDropZ{} standard deviations from what noise around the true gain would produce. Replaying the same
-        consecutive pairs at the anchored settings (64 rather than 32 simulations) gives gains that agree with
-        the anchored matches (Figure~\ref{fig:step}). From this we derive a cheap protocol for small runs
-        (Section~\ref{sec:lessons}).
+  \item The cause, found by replaying \valRescGames{} evaluation games from their original seeds. A one-sided
+        error in how matches ended took about \valBiasStep{} Elo from every generation. We rule out search depth
+        and chance as explanations (Figure~\ref{fig:step}), and show why chained Elo amplifies such an error
+        while matches between distant generations hide it (Section~\ref{sec:lessons}).
   \item An open AlphaZero pipeline that trains on one laptop CPU. Its rules and search were checked to
         give identical results in Python, Swift with Core ML, and the browser with ONNX Runtime, so the
         same engine ships as a native app and a web page (Table~\ref{tab:platform}).
@@ -326,7 +358,9 @@ has a standard error of about $\frac{400}{\ln 10}\cdot\frac{\sqrt{0.25/n}}{0.25}
 \valStepSE{} Elo for $n=\valEvalGames{}$. The errors are independent, so they add like a random walk: after
 \valNGens{} generations the spread from noise alone is $\pm$\valWalkSD{} Elo (one standard deviation). Two
 generations far apart can therefore be ranked in the wrong order even when every step is unbiased.
-Section~\ref{sec:results} shows that noise alone does not explain our run.
+A systematic error behaves differently. If every match is off by the same $\delta$ Elo, the error in $E_g$ is
+$g\delta$: it grows with $g$, while noise grows with $\sqrt{g}$. An error too small to see in any one match can
+therefore dominate the sum. Section~\ref{sec:results} shows that this is what happened in our run.
 
 \paragraph{Anchored matches.}
 To measure progress without chaining, we play every fourth generation ($0,4,\dots,44$) against the next two
@@ -342,18 +376,31 @@ in two ways:
         from resampling games within each match.
 \end{itemize}
 
-\paragraph{Consecutive replay.}
-To separate the effect of short matches from the effect of comparing adjacent generations, we replay the
-consecutive pairs from generation~\valConsFrom{} onwards at the anchored settings (\valConsPairs{} pairs,
-40 games each, \valAnchoredSims{} simulations).
+\paragraph{Consecutive replays.}
+To find out why the log disagrees, we replay its consecutive pairs from generation~\valConsFrom{} onwards
+(\valConsPairs{} pairs, \valEvalGames{} games each) twice: at the log's \valEvalSims{} simulations with fresh
+seeds, and at \valAnchoredSims{} simulations.
+
+\paragraph{Rescoring.}
+Our games are deterministic given the seed, so any recorded match can be replayed exactly. While comparing the
+replays we found that the match code advanced side A's games, then side B's, and only then removed finished
+games. If A's pass was the second in a row, the game was over, yet B still got a turn. A stone there reset the
+pass count and the game went on. B could decline an ending, and A could not. In the training log and
+the 80-game checks the newer network was always A; in both replays and in the anchored matches it was B.
+
+We replayed all \valRescMatches{} recorded matches of the run (\valRescGames{} games) with the original seeds
+and code, and scored each game a second time at the position where it first ended. Every match reproduced its
+recorded result exactly. \emph{All results below are the rescored ones unless we call them recorded.}
+Self-play uses a different loop that stops correctly, so the networks themselves are unaffected.
 \section{Results}
 \label{sec:results}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/elo_comparison.pdf}
-\caption{Chained Elo says training stalled after generation~\valChainedPeakGen{}; anchored games say it kept
-improving. (a)~Chained Elo from the training log (\valEvalGames{}-game matches against the previous
-generation, \valEvalSims{} simulations). (b)~Score of every fourth generation against the final generation
+\caption{The recorded chained Elo says training stalled after generation~\valChainedPeakGen{}; the same games,
+scored where they ended, and the anchored games say it kept improving. (a)~Chained Elo from the training log
+(\valEvalGames{}-game matches against the previous generation, \valEvalSims{} simulations), as recorded and
+rescored. (b)~Score of every fourth generation against the final generation
 \valNGens{} (\valEvalGames{} games each, \valAnchoredSims{} simulations), with 95\% Wilson intervals.
 (c)~Bradley--Terry ratings fitted to all \valHtoHGames{} head-to-head games, with 95\% bootstrap intervals.
 The model fits poorly at large rating gaps (see text), so read (c) as a ranking, not a scale.}
@@ -361,17 +408,18 @@ The model fits poorly at large rating gaps (see text), so read (c) as a ranking,
 \end{figure*}
 
 \paragraph{Chained Elo misranks the run.}
-Figure~\ref{fig:elo}a shows the training log's chained Elo: a peak of \valChainedPeak{} at
+Figure~\ref{fig:elo}a shows the chained Elo our training log recorded: a peak of \valChainedPeak{} at
 generation~\valChainedPeakGen{}, a decline to \valChainedThirtyFour{} at generation~34, and \valChainedFinal{}
 at the end. Every anchored measurement disagrees.
 \begin{itemize}
   \item Head to head, generation~34 beats generation~25 in \valHTtfVsTf{} games and generation~19 in
         \valHTtfVsNt{}, and generation~\valNGens{} beats generation~34 in \valHFfVsTtf{}.
   \item Against the final generation, the scores of generations $0,4,\dots,40$ are \valAnchorScores{} wins
-        out of \valEvalGames{}: flat at zero while the earlier networks are far weaker, then rising steadily
+        out of \valEvalGames{}: close to zero while the earlier networks are far weaker, then rising
         from generation~24 (Figure~\ref{fig:elo}b), with no sign of the decline after generation~25.
-  \item The Bradley--Terry ratings increase with generation apart from two less-constrained points (generations
-        10 and 19, which appear only in a few long-range matches) (Figure~\ref{fig:elo}c).
+  \item The Bradley--Terry ratings of the sampled generations $0,4,\dots,44$ rise at every step
+        (Figure~\ref{fig:elo}c). Generations that appear only in the release checks, such as 10 and 19, are less
+        constrained and fall below that line.
 \end{itemize}
 The fit is approximate. Its Pearson $\chi^2$ is \valBTChiSq{} over \valBTMatches{} matches with
 \valBTFree{} free ratings. Its residuals are systematic: in close pairs the newer network wins more often
@@ -381,41 +429,59 @@ randomized opening. We therefore do not quote a total Elo gain from the fit.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/step_gain.pdf}
-\caption{At 64 simulations, consecutive-generation matches agree with pairs four apart; the training log's
-32-simulation matches measured almost no gain. Each row is the newer network's win rate for a single
-generation step, with 95\% Wilson intervals; results for pairs four apart are converted to a single step
-through the Elo scale. Compare rows over the same generations: gains are larger early in training.}
+\caption{Four measurements of the same generations disagree as recorded and agree once rescored. Each row is
+the newer network's win rate for a single generation step, with 95\% Wilson intervals; results for pairs four
+apart are converted to a single step through the Elo scale. As recorded, the log leans against the newer
+network, which played as side A, and the other three lean toward it, as side B.}
 \label{fig:step}
 \end{figure}
 
-\paragraph{Why: noise contributes, but the cheap matches are the main cause.}
+\paragraph{Not chance, and not search depth.}
 Pairs four generations apart give the newer network a pooled win rate of \valStepFourWr{}, or about
 \valStepElo{} Elo per generation over the whole run. Over generations 24--44 alone, the rate is \valLateStepElo{}
 Elo per generation, a per-generation win rate of \valLateStepWr{} (95\% interval \valLateStepWrLo{}--\valLateStepWrHi{}).
 At that rate, chained Elo should have risen by about \valDropExpect{} from generation~25 to~34, with a
-noise standard deviation of $3\times\valStepSE{}$ Elo. Instead it fell by \valInversion{}, \valDropZ{} standard
-deviations from the expectation, so noise alone is an unlikely explanation.
+noise standard deviation of $3\times\valStepSE{}$ Elo. The log fell by \valInversion{} instead, \valDropZ{} standard
+deviations from the expectation. We picked this stretch because it fell, which overstates the surprise, but
+chance is still a poor explanation.
 
-The training log's matches were cheaper than our anchored ones: 32 simulations a move instead of 64.
-Replaying the consecutive pairs from generation~\valConsFrom{} onwards at 64 simulations gives the newer network
-\valConsWr{} of the games (95\% interval \valConsWrLo{}--\valConsWrHi{}), against \valConsWrLog{} for the same pairs
-in the log. That is consistent with the \valLateStepWr{} implied by pairs four apart over the same generations
-(Figure~\ref{fig:step}). Chained over generations 25 to 34, the replay gives \valReplayChain{} Elo, the correct direction
-(the head-to-head result implies \valHtoHEloTtfTf{}), where the log gave $-$\valInversion{}. Over generations
-\valConsFrom{}--\valNGens{} it gives \valReplayChainAll{}, where the log gave \valLogChainAll{}.
+We first suspected the log's cheaper matches: \valEvalSims{} simulations a move against \valAnchoredSims{} in the
+anchored games. Replaying the same pairs at \valAnchoredSims{} simulations did raise the newer network's recorded
+win rate, from \valConsWrLog{} to \valConsWrRec{}. But replaying them at the log's own \valEvalSims{} simulations with
+fresh seeds raised it further, to \valFreshWrRec{} ($z=\valGapZRec{}$ against the log), so depth was not the reason.
+The replays differed from the log in one more way: the two networks had swapped sides.
 
-So comparing adjacent generations is not misleading in itself. In this run the per-generation matches were
-too shallow to separate networks that, at deployment-like search depth, differ by a few dozen Elo, and summing
-their noisy, compressed differences hid the trend. On any one pair the difference between the log and the
-replay is within noise, so we cannot fully separate the effect of search depth from the play of chance with
-one run. But every 64-simulation measurement in Figure~\ref{fig:step} points the same way.
+\paragraph{Cause: a one-sided ending.}
+In the log's matches, \valLogResumed{} of \valLogGames{} games went on after they had ended, and \valLogFlips{}
+changed winner. Over all \valRescGames{} replayed games, \valRescFlips{} winners were wrong, every one of them in
+favor of side~B. Scored where the games ended, the log gives the newer network \valLogFixWr{}
+(\valLogFixWrLo{}--\valLogFixWrHi{}) over generations~\valConsFrom{}--\valNGens{}, the fresh-seed replay \valFreshWr{}
+(\valFreshWrLo{}--\valFreshWrHi{}) and the 64-simulation replay \valConsWr{} (\valConsWrLo{}--\valConsWrHi{}). The log and
+the fresh-seed replay no longer differ ($z$ of \valGapZFix{}), and all three agree with the \valLateStepWr{} from pairs
+four apart (Figure~\ref{fig:step}). Pooled, the newer network wins \valPooledWr{}
+(\valPooledWrLo{}--\valPooledWrHi{}).
+
+The decline goes with it. Rescored, chained Elo puts generation~19 at \valFixNineteen{}, generation~25 at
+\valFixTwentyFive{}, generation~34 at \valFixThirtyFour{} and generation~\valNGens{} at \valFixFinal{}
+(Figure~\ref{fig:elo}a), in the order the head-to-head games give. We do not read its size as a gain in strength:
+the noise of Section~\ref{sec:evaluation} is still in the sum, and from generation~25 to~34 it shows \valFixRise{}
+where the head-to-head result implies \valHtoHEloTtfTf{}.
+
+\paragraph{Why one signal broke and the other did not.}
+The bug cost the log \valBiasTotal{} Elo in total, about \valBiasStep{} per generation. That is less than the standard
+error of a single match (\valStepSE{}), so no one match looked wrong. Summed over \valNGens{} generations it is more
+than five times the \valWalkSD{} Elo that noise alone would produce. The 80-game checks between distant
+generations had only \valCheckFlips{} wrong winners in \valCheckGames{} games, and the anchored matches \valAnchFlips{} in
+\valAnchoredGames{}, mostly between neighboring early generations. An extra turn changes the winner only when the
+score is close, and games between distant generations rarely are.
 
 \paragraph{External calibration.}
 \label{sec:gnugo}
 Against GNU~Go~3.8 at level \valGnuLevel{} (its weakest), with Chinese rules, komi 7.5 and
 \texttt{-{}-capture-all-dead} so that our area scoring is fair to it, generation~\valNGens{} at \valGnuSims{}
 simulations a move won \valGnuWins{} games, with a median losing margin of \valGnuMedianMargin{} points.
-GNU~Go's own scoring named the same winner in \valGnuScoreAgree{} games. The internal gains above are real,
+GNU~Go's own scoring named the same winner in \valGnuScoreAgree{} games. These games used separate match code that
+ends them correctly. The internal gains above are real,
 but in absolute terms the network remains far weaker than a classical engine at its weakest setting.
 
 \paragraph{One engine, three runtimes.}
@@ -449,19 +515,22 @@ whose root visit counts equal PyTorch's exactly; largest network output differen
 \end{table}
 \section{Lessons for Small Runs}
 \label{sec:lessons}
-\paragraph{Evaluate against anchors, not only the predecessor.}
-A protocol that fits a small budget and would have caught our false decline:
+\paragraph{Test the match code, then anchor.}
+Three habits fit a small budget. Either of the first two would have exposed our false decline, and the third let us
+explain it:
 \begin{enumerate}
-  \item Play evaluation games with at least the search depth you will deploy. Matches that are too
-        shallow compress real differences toward a draw.
-  \item Keep the consecutive-generation match for gating or monitoring if useful, but do not sum it into
-        a strength curve. Every few generations, play the new network against a fixed set of anchors
-        instead (an early generation, a mid-run generation and the most recent release).
-  \item Report scores against the anchors with confidence intervals, and promote a network only when it
-        beats the current release head to head.
+  \item Treat the two sides alike. Swap which network is side A halfway through every match, not only who plays
+        black, so that an error favoring one side cancels. Also play a network against itself: the score should
+        be one half, and a few hundred games are enough to notice an error of the size we had.
+  \item Keep the consecutive-generation match for monitoring if useful, but do not read its sum as a strength
+        curve, because it adds up any error the matches share. Every few generations, play the new network
+        against a fixed set of anchors instead (an early generation, a mid-run generation and the most recent
+        release), and report the scores with confidence intervals.
+  \item Record every seed and keep evaluation deterministic. We could trace the error, and correct
+        \valRescGames{} games without playing new ones, only because each recorded match could be replayed exactly.
 \end{enumerate}
 In our run, a single row of Figure~\ref{fig:elo}b, the score against one late anchor, already shows the trend
-that chained Elo hid. It cost \valEvalGames{} games per sampled generation.
+that the recorded chained Elo hid. It cost \valEvalGames{} games per sampled generation.
 
 \paragraph{Engineering notes.}
 Lock-step batched search keeps a CPU-only machine busy without threads. Playout-cap randomization makes
@@ -471,20 +540,22 @@ overloaded machine. Pool calls now time out and are retried on fresh workers. Ru
 than one language paid for itself through shared test positions generated by the trainer.
 \section{Limitations and Conclusion}
 \paragraph{Limitations.}
-This is one training run with one seed, on 9$\times$9 Go, with a small network. We do not know how often
-chained Elo misleads in other runs, games or network sizes; the analysis of noise is general, but the size
-of the effect of shallow evaluation may not be. We compared only 32 and 64 simulations a move, and replayed only
-generations 24--44. On a single pair, the log and the replay differ by less than the noise, so the attribution
-rests on the aggregate. Wall-clock times were measured on a
+This is one training run with one seed, on 9$\times$9 Go, with a small network. The bug is ours, and we do not
+know how often other pipelines contain one like it; the argument that a chained sum amplifies a shared error is
+general, but its size here is not. We rescored the games as they were played, so in games that went on, the moves
+after the true ending are ignored rather than replaced. We compared only 32 and 64 simulations a move, over
+generations 24--44, so a smaller effect of search depth remains possible.
+Wall-clock times were measured on a
 machine shared with other work. We played no games against humans, and the GNU~Go comparison used a single
 setting.
 
 \paragraph{Conclusion.}
 On a small AlphaZero run, summing Elo from short matches between consecutive generations suggested a
-stall and decline. Anchored head-to-head games showed steady improvement. The disagreement is too large to
-be match noise alone. Replaying the same consecutive matches with more search per move recovered the
-correct direction and agreed with the anchored games. For small runs we recommend evaluating at least at
-deployment search depth, and tracking scores against a few fixed anchors, which costs little. The training pipeline, the evaluation data and the identical-across-runtimes engine are
+stall and decline. Anchored head-to-head games showed steady improvement. The difference came from neither
+chance nor shallow search, but from match code that let one side play on after a game had ended. The error was too
+small to notice in any single match, and the chained sum added it up at every generation. For small runs we
+recommend testing the match code for symmetry, and tracking scores against a few fixed anchors, which costs
+little. The training pipeline, the evaluation data and the identical-across-runtimes engine are
 released with the paper \TODO{add the anonymized artifact link for review; the public repository URL for camera-ready}.
 
 \paragraph{Use of AI tools.}

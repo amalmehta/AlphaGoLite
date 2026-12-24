@@ -21,11 +21,10 @@ generation~34 in \valHFfVsTtf{}.
 \begin{itemize}
   \item An evaluation of a complete small run against fixed anchors (\valHtoHGames{} games), showing steady
         improvement where chained Elo shows a decline (Figure~\ref{fig:elo}).
-  \item An analysis of why chained Elo failed. Match noise grows with the number of generations, but the
-        observed drop lies \valDropZ{} standard deviations from what noise around the true gain would produce. Replaying the same
-        consecutive pairs at the anchored settings (64 rather than 32 simulations) gives gains that agree with
-        the anchored matches (Figure~\ref{fig:step}). From this we derive a cheap protocol for small runs
-        (Section~\ref{sec:lessons}).
+  \item The cause, found by replaying \valRescGames{} evaluation games from their original seeds. A one-sided
+        error in how matches ended took about \valBiasStep{} Elo from every generation. We rule out search depth
+        and chance as explanations (Figure~\ref{fig:step}), and show why chained Elo amplifies such an error
+        while matches between distant generations hide it (Section~\ref{sec:lessons}).
   \item An open AlphaZero pipeline that trains on one laptop CPU. Its rules and search were checked to
         give identical results in Python, Swift with Core ML, and the browser with ONNX Runtime, so the
         same engine ships as a native app and a web page (Table~\ref{tab:platform}).

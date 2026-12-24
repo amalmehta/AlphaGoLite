@@ -1,18 +1,21 @@
 \section{Lessons for Small Runs}
 \label{sec:lessons}
-\paragraph{Evaluate against anchors, not only the predecessor.}
-A protocol that fits a small budget and would have caught our false decline:
+\paragraph{Test the match code, then anchor.}
+Three habits fit a small budget. Either of the first two would have exposed our false decline, and the third let us
+explain it:
 \begin{enumerate}
-  \item Play evaluation games with at least the search depth you will deploy. Matches that are too
-        shallow compress real differences toward a draw.
-  \item Keep the consecutive-generation match for gating or monitoring if useful, but do not sum it into
-        a strength curve. Every few generations, play the new network against a fixed set of anchors
-        instead (an early generation, a mid-run generation and the most recent release).
-  \item Report scores against the anchors with confidence intervals, and promote a network only when it
-        beats the current release head to head.
+  \item Treat the two sides alike. Swap which network is side A halfway through every match, not only who plays
+        black, so that an error favoring one side cancels. Also play a network against itself: the score should
+        be one half, and a few hundred games are enough to notice an error of the size we had.
+  \item Keep the consecutive-generation match for monitoring if useful, but do not read its sum as a strength
+        curve, because it adds up any error the matches share. Every few generations, play the new network
+        against a fixed set of anchors instead (an early generation, a mid-run generation and the most recent
+        release), and report the scores with confidence intervals.
+  \item Record every seed and keep evaluation deterministic. We could trace the error, and correct
+        \valRescGames{} games without playing new ones, only because each recorded match could be replayed exactly.
 \end{enumerate}
 In our run, a single row of Figure~\ref{fig:elo}b, the score against one late anchor, already shows the trend
-that chained Elo hid. It cost \valEvalGames{} games per sampled generation.
+that the recorded chained Elo hid. It cost \valEvalGames{} games per sampled generation.
 
 \paragraph{Engineering notes.}
 Lock-step batched search keeps a CPU-only machine busy without threads. Playout-cap randomization makes

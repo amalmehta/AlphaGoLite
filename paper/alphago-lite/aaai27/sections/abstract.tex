@@ -9,11 +9,14 @@ generations~19 and~25, yet in direct matches generation~34 beat them in \valHTtf
 games.
 Anchored matches against fixed earlier and later generations (\valHtoHGames{} games) show steady
 improvement throughout.
-Match noise contributes, but cannot explain the size of the error. Replaying the same consecutive
-matches with more search per move recovers the correct direction and agrees with the anchored games. In
-this run, chained Elo misled mainly because the per-generation matches were too cheap.
+The cause was a bug in our own match code. When one side's pass ended a game, the other side still got a
+turn and could play on. The newer network was always on the side that could not, and lost \valLogFlips{} of
+\valLogGames{} evaluation games it had won. The bug costs about \valBiasStep{} Elo a generation, less than the
+noise of one match, but a chained sum adds it up \valNGens{} times. Replaying every match from its original
+seeds and scoring each game where it ended removes the decline. Matches between distant generations barely
+noticed the bug, because it only changes close games.
 We describe the laptop-scale training pipeline, whose rules and search we verified to produce identical
 results in Python, Swift and the browser. We also report an external calibration: the final network won
-\valGnuWins{} games against GNU~Go at its weakest level. Finally, we recommend a cheap anchored protocol
+\valGnuWins{} games against GNU~Go at its weakest level. Finally, we recommend a cheap protocol
 for evaluating small runs.
 \end{abstract}

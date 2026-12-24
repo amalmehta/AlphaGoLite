@@ -1,10 +1,16 @@
 """Shared data loading and analysis for the paper's figures, tables and values.
 
 Data lives in paper/alphago-lite/data/ (copied from trainer/runs/main/):
-  metrics.json   per-generation training log, including chained Elo
+  metrics.json   per-generation training log, including chained Elo (as recorded)
   strength.json  80-game head-to-head checks (64 simulations a move)
   anchored.json  40-game anchored pairs (64 simulations a move)
   gnugo.json     games against GNU Go 3.8
+  replay32.json  consecutive pairs replayed at 32 simulations with fresh seeds (experiment 01)
+  rescored.json  every match above rescored where each game first ended (experiment 03)
+
+The match code let side B play on after a game had ended, so the recorded results of
+strength, anchored, consecutive and replay32 are skewed. The loaders here return the
+rescored wins; metrics.json keeps the training log as it was recorded.
 """
 import json
 import math
@@ -28,13 +34,41 @@ def load(name):
 
 
 def generations():
+    """The training log as recorded."""
     return load("metrics.json")["generations"]
+
+
+def rescored(name, a, b):
+    """Experiment 03's entry for one match (a = side A). Refuses a match that did not reproduce."""
+    r = load("rescored.json")[f"{name}:{a}:{b}"]
+    if not r["reproduced"]:
+        raise ValueError(f"{name} {a} vs {b}: the replay did not reproduce the recorded result")
+    return r
+
+
+def rescored_log():
+    """{generation: corrected wins of 40 against the previous generation}, side A = newer."""
+    return {g["gen"]: rescored("log", g["gen"], g["gen"] - 1)["correct_a"] for g in generations() if g["gen"] > 0}
+
+
+def chained_from(wins, games=40):
+    """Chained Elo {generation: Elo} from {generation: wins against the previous one}."""
+    out = {0: 0.0}
+    for g in sorted(wins):
+        out[g] = out[g - 1] + elo_from_winrate(wins[g] / games)
+    return out
+
+
+def strength():
+    """The 80-game checks with corrected wins; `recorded` keeps the original count."""
+    return [{**m, "recorded": m["wins"], "wins": rescored("strength", m["gen"], m["vs"])["correct_a"]}
+            for m in load("strength.json")]
 
 
 def h2h_matches():
     """All head-to-head results played at 64 simulations: list of (a, b, wins_a, games)."""
     out = [(r["a"], r["b"], r["wins_a"], r["games"]) for r in load("anchored.json")["results"]]
-    out += [(c["gen"], c["vs"], c["wins"], c["games"]) for c in load("strength.json") if c["sims"] == 64]
+    out += [(c["gen"], c["vs"], c["wins"], c["games"]) for c in strength() if c["sims"] == 64]
     return out
 
 
@@ -125,8 +159,10 @@ def wilson(w, n, z=1.96):
 
 
 def anchored(design="anchored"):
-    path = DATA / f"{design}.json"
-    return json.loads(path.read_text())["results"] if path.exists() else []
+    """Matches of one design with corrected wins; `recorded_a` keeps the original count."""
+    name = {"anchored": "anchored", "consecutive": "cons64", "replay32": "fresh32"}[design]
+    return [{**r, "recorded_a": r["wins_a"], "wins_a": rescored(name, r["a"], r["b"])["correct_a"]}
+            for r in load(f"{design}.json")["results"]]
 
 
 def step4_pairs():

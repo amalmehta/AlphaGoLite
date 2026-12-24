@@ -7,7 +7,9 @@ has a standard error of about $\frac{400}{\ln 10}\cdot\frac{\sqrt{0.25/n}}{0.25}
 \valStepSE{} Elo for $n=\valEvalGames{}$. The errors are independent, so they add like a random walk: after
 \valNGens{} generations the spread from noise alone is $\pm$\valWalkSD{} Elo (one standard deviation). Two
 generations far apart can therefore be ranked in the wrong order even when every step is unbiased.
-Section~\ref{sec:results} shows that noise alone does not explain our run.
+A systematic error behaves differently. If every match is off by the same $\delta$ Elo, the error in $E_g$ is
+$g\delta$: it grows with $g$, while noise grows with $\sqrt{g}$. An error too small to see in any one match can
+therefore dominate the sum. Section~\ref{sec:results} shows that this is what happened in our run.
 
 \paragraph{Anchored matches.}
 To measure progress without chaining, we play every fourth generation ($0,4,\dots,44$) against the next two
@@ -23,7 +25,19 @@ in two ways:
         from resampling games within each match.
 \end{itemize}
 
-\paragraph{Consecutive replay.}
-To separate the effect of short matches from the effect of comparing adjacent generations, we replay the
-consecutive pairs from generation~\valConsFrom{} onwards at the anchored settings (\valConsPairs{} pairs,
-40 games each, \valAnchoredSims{} simulations).
+\paragraph{Consecutive replays.}
+To find out why the log disagrees, we replay its consecutive pairs from generation~\valConsFrom{} onwards
+(\valConsPairs{} pairs, \valEvalGames{} games each) twice: at the log's \valEvalSims{} simulations with fresh
+seeds, and at \valAnchoredSims{} simulations.
+
+\paragraph{Rescoring.}
+Our games are deterministic given the seed, so any recorded match can be replayed exactly. While comparing the
+replays we found that the match code advanced side A's games, then side B's, and only then removed finished
+games. If A's pass was the second in a row, the game was over, yet B still got a turn. A stone there reset the
+pass count and the game went on. B could decline an ending, and A could not. In the training log and
+the 80-game checks the newer network was always A; in both replays and in the anchored matches it was B.
+
+We replayed all \valRescMatches{} recorded matches of the run (\valRescGames{} games) with the original seeds
+and code, and scored each game a second time at the position where it first ended. Every match reproduced its
+recorded result exactly. \emph{All results below are the rescored ones unless we call them recorded.}
+Self-play uses a different loop that stops correctly, so the networks themselves are unaffected.

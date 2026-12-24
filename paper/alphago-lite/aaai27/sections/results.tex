@@ -3,9 +3,10 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/elo_comparison.pdf}
-\caption{Chained Elo says training stalled after generation~\valChainedPeakGen{}; anchored games say it kept
-improving. (a)~Chained Elo from the training log (\valEvalGames{}-game matches against the previous
-generation, \valEvalSims{} simulations). (b)~Score of every fourth generation against the final generation
+\caption{The recorded chained Elo says training stalled after generation~\valChainedPeakGen{}; the same games,
+scored where they ended, and the anchored games say it kept improving. (a)~Chained Elo from the training log
+(\valEvalGames{}-game matches against the previous generation, \valEvalSims{} simulations), as recorded and
+rescored. (b)~Score of every fourth generation against the final generation
 \valNGens{} (\valEvalGames{} games each, \valAnchoredSims{} simulations), with 95\% Wilson intervals.
 (c)~Bradley--Terry ratings fitted to all \valHtoHGames{} head-to-head games, with 95\% bootstrap intervals.
 The model fits poorly at large rating gaps (see text), so read (c) as a ranking, not a scale.}
@@ -13,17 +14,18 @@ The model fits poorly at large rating gaps (see text), so read (c) as a ranking,
 \end{figure*}
 
 \paragraph{Chained Elo misranks the run.}
-Figure~\ref{fig:elo}a shows the training log's chained Elo: a peak of \valChainedPeak{} at
+Figure~\ref{fig:elo}a shows the chained Elo our training log recorded: a peak of \valChainedPeak{} at
 generation~\valChainedPeakGen{}, a decline to \valChainedThirtyFour{} at generation~34, and \valChainedFinal{}
 at the end. Every anchored measurement disagrees.
 \begin{itemize}
   \item Head to head, generation~34 beats generation~25 in \valHTtfVsTf{} games and generation~19 in
         \valHTtfVsNt{}, and generation~\valNGens{} beats generation~34 in \valHFfVsTtf{}.
   \item Against the final generation, the scores of generations $0,4,\dots,40$ are \valAnchorScores{} wins
-        out of \valEvalGames{}: flat at zero while the earlier networks are far weaker, then rising steadily
+        out of \valEvalGames{}: close to zero while the earlier networks are far weaker, then rising
         from generation~24 (Figure~\ref{fig:elo}b), with no sign of the decline after generation~25.
-  \item The Bradley--Terry ratings increase with generation apart from two less-constrained points (generations
-        10 and 19, which appear only in a few long-range matches) (Figure~\ref{fig:elo}c).
+  \item The Bradley--Terry ratings of the sampled generations $0,4,\dots,44$ rise at every step
+        (Figure~\ref{fig:elo}c). Generations that appear only in the release checks, such as 10 and 19, are less
+        constrained and fall below that line.
 \end{itemize}
 The fit is approximate. Its Pearson $\chi^2$ is \valBTChiSq{} over \valBTMatches{} matches with
 \valBTFree{} free ratings. Its residuals are systematic: in close pairs the newer network wins more often
@@ -33,41 +35,59 @@ randomized opening. We therefore do not quote a total Elo gain from the fit.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/step_gain.pdf}
-\caption{At 64 simulations, consecutive-generation matches agree with pairs four apart; the training log's
-32-simulation matches measured almost no gain. Each row is the newer network's win rate for a single
-generation step, with 95\% Wilson intervals; results for pairs four apart are converted to a single step
-through the Elo scale. Compare rows over the same generations: gains are larger early in training.}
+\caption{Four measurements of the same generations disagree as recorded and agree once rescored. Each row is
+the newer network's win rate for a single generation step, with 95\% Wilson intervals; results for pairs four
+apart are converted to a single step through the Elo scale. As recorded, the log leans against the newer
+network, which played as side A, and the other three lean toward it, as side B.}
 \label{fig:step}
 \end{figure}
 
-\paragraph{Why: noise contributes, but the cheap matches are the main cause.}
+\paragraph{Not chance, and not search depth.}
 Pairs four generations apart give the newer network a pooled win rate of \valStepFourWr{}, or about
 \valStepElo{} Elo per generation over the whole run. Over generations 24--44 alone, the rate is \valLateStepElo{}
 Elo per generation, a per-generation win rate of \valLateStepWr{} (95\% interval \valLateStepWrLo{}--\valLateStepWrHi{}).
 At that rate, chained Elo should have risen by about \valDropExpect{} from generation~25 to~34, with a
-noise standard deviation of $3\times\valStepSE{}$ Elo. Instead it fell by \valInversion{}, \valDropZ{} standard
-deviations from the expectation, so noise alone is an unlikely explanation.
+noise standard deviation of $3\times\valStepSE{}$ Elo. The log fell by \valInversion{} instead, \valDropZ{} standard
+deviations from the expectation. We picked this stretch because it fell, which overstates the surprise, but
+chance is still a poor explanation.
 
-The training log's matches were cheaper than our anchored ones: 32 simulations a move instead of 64.
-Replaying the consecutive pairs from generation~\valConsFrom{} onwards at 64 simulations gives the newer network
-\valConsWr{} of the games (95\% interval \valConsWrLo{}--\valConsWrHi{}), against \valConsWrLog{} for the same pairs
-in the log. That is consistent with the \valLateStepWr{} implied by pairs four apart over the same generations
-(Figure~\ref{fig:step}). Chained over generations 25 to 34, the replay gives \valReplayChain{} Elo, the correct direction
-(the head-to-head result implies \valHtoHEloTtfTf{}), where the log gave $-$\valInversion{}. Over generations
-\valConsFrom{}--\valNGens{} it gives \valReplayChainAll{}, where the log gave \valLogChainAll{}.
+We first suspected the log's cheaper matches: \valEvalSims{} simulations a move against \valAnchoredSims{} in the
+anchored games. Replaying the same pairs at \valAnchoredSims{} simulations did raise the newer network's recorded
+win rate, from \valConsWrLog{} to \valConsWrRec{}. But replaying them at the log's own \valEvalSims{} simulations with
+fresh seeds raised it further, to \valFreshWrRec{} ($z=\valGapZRec{}$ against the log), so depth was not the reason.
+The replays differed from the log in one more way: the two networks had swapped sides.
 
-So comparing adjacent generations is not misleading in itself. In this run the per-generation matches were
-too shallow to separate networks that, at deployment-like search depth, differ by a few dozen Elo, and summing
-their noisy, compressed differences hid the trend. On any one pair the difference between the log and the
-replay is within noise, so we cannot fully separate the effect of search depth from the play of chance with
-one run. But every 64-simulation measurement in Figure~\ref{fig:step} points the same way.
+\paragraph{Cause: a one-sided ending.}
+In the log's matches, \valLogResumed{} of \valLogGames{} games went on after they had ended, and \valLogFlips{}
+changed winner. Over all \valRescGames{} replayed games, \valRescFlips{} winners were wrong, every one of them in
+favor of side~B. Scored where the games ended, the log gives the newer network \valLogFixWr{}
+(\valLogFixWrLo{}--\valLogFixWrHi{}) over generations~\valConsFrom{}--\valNGens{}, the fresh-seed replay \valFreshWr{}
+(\valFreshWrLo{}--\valFreshWrHi{}) and the 64-simulation replay \valConsWr{} (\valConsWrLo{}--\valConsWrHi{}). The log and
+the fresh-seed replay no longer differ ($z$ of \valGapZFix{}), and all three agree with the \valLateStepWr{} from pairs
+four apart (Figure~\ref{fig:step}). Pooled, the newer network wins \valPooledWr{}
+(\valPooledWrLo{}--\valPooledWrHi{}).
+
+The decline goes with it. Rescored, chained Elo puts generation~19 at \valFixNineteen{}, generation~25 at
+\valFixTwentyFive{}, generation~34 at \valFixThirtyFour{} and generation~\valNGens{} at \valFixFinal{}
+(Figure~\ref{fig:elo}a), in the order the head-to-head games give. We do not read its size as a gain in strength:
+the noise of Section~\ref{sec:evaluation} is still in the sum, and from generation~25 to~34 it shows \valFixRise{}
+where the head-to-head result implies \valHtoHEloTtfTf{}.
+
+\paragraph{Why one signal broke and the other did not.}
+The bug cost the log \valBiasTotal{} Elo in total, about \valBiasStep{} per generation. That is less than the standard
+error of a single match (\valStepSE{}), so no one match looked wrong. Summed over \valNGens{} generations it is more
+than five times the \valWalkSD{} Elo that noise alone would produce. The 80-game checks between distant
+generations had only \valCheckFlips{} wrong winners in \valCheckGames{} games, and the anchored matches \valAnchFlips{} in
+\valAnchoredGames{}, mostly between neighboring early generations. An extra turn changes the winner only when the
+score is close, and games between distant generations rarely are.
 
 \paragraph{External calibration.}
 \label{sec:gnugo}
 Against GNU~Go~3.8 at level \valGnuLevel{} (its weakest), with Chinese rules, komi 7.5 and
 \texttt{-{}-capture-all-dead} so that our area scoring is fair to it, generation~\valNGens{} at \valGnuSims{}
 simulations a move won \valGnuWins{} games, with a median losing margin of \valGnuMedianMargin{} points.
-GNU~Go's own scoring named the same winner in \valGnuScoreAgree{} games. The internal gains above are real,
+GNU~Go's own scoring named the same winner in \valGnuScoreAgree{} games. These games used separate match code that
+ends them correctly. The internal gains above are real,
 but in absolute terms the network remains far weaker than a classical engine at its weakest setting.
 
 \paragraph{One engine, three runtimes.}

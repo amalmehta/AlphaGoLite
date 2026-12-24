@@ -51,11 +51,11 @@ val("StepSE", f"{c.chained_step_se(config['eval_games']):.0f}", "SE (Elo) of one
 val("WalkSD", f"{c.chained_step_se(config['eval_games']) * math.sqrt(last['gen']):.0f}",
     "SD (Elo) of a chained sum after all generations from noise alone", "chained_step_se(40) * sqrt(44)")
 
-checks = {(m["gen"], m["vs"]): m for m in c.load("strength.json")}
+checks = {(m["gen"], m["vs"]): m for m in c.strength()}
 for (a, b), name in {(34, 25): "TtfVsTf", (34, 19): "TtfVsNt", (44, 34): "FfVsTtf", (44, 39): "FfVsTn",
                      (44, 0): "FfVsZero", (44, 19): "FfVsNt"}.items():
     m = checks[(a, b)]
-    val(f"H{name}", f"{m['wins']}/{m['games']}", f"generation {a} wins vs generation {b} (64 sims)", f"strength.json: gen={a}, vs={b}")
+    val(f"H{name}", f"{m['wins']}/{m['games']}", f"generation {a} wins vs generation {b} (64 sims, rescored)", f"rescored.json: strength:{a}:{b}")
 
 anc = c.anchored()
 val("AnchoredPairs", str(len(anc)), "anchored pairs played", "anchored.json: len(results)")
@@ -64,15 +64,17 @@ val("AnchoredSims", str(c.load("anchored.json")["sims"]), "simulations per move 
 m_all = c.h2h_matches()
 val("HtoHGames", f"{sum(x[3] for x in m_all):,}", "all 64-sim head-to-head games", "anchored.json + strength.json")
 vs_last = sorted((r["a"], r["wins_a"], r["games"]) for r in anc if r["b"] == last["gen"])
-val("AnchorScores", ", ".join(str(w) for _, w, _ in vs_last), "wins vs the last generation, every 4th generation in order",
-    "anchored.json: b=44, wins_a by a")
+val("AnchorScores", ", ".join(str(w) for _, w, _ in vs_last), "wins vs the last generation, every 4th generation in order (rescored)",
+    "rescored.json: anchored:*:44")
 w4, n4, step_elo = c.per_step_elo_from_step4()
-val("StepFourWr", f"{w4 / n4:.3f}", "pooled win rate of the later generation over pairs 4 apart", "anchored.json: b-a=4")
+val("StepFourWr", f"{w4 / n4:.3f}", "pooled win rate of the later generation over pairs 4 apart", "rescored.json: anchored, b-a=4")
 val("StepElo", f"{step_elo:.0f}", "implied Elo gain per generation from pairs 4 apart", "common.per_step_elo_from_step4")
 val("StepWr", f"{1 / (1 + 10 ** (-step_elo / 400)):.3f}", "implied per-generation win rate", "from StepElo")
 lo4, hi4 = c.wilson(w4, n4)
 val("StepWrLo", f"{c.to_step(lo4, 4):.3f}", "95% lower bound of that per-generation rate", "Wilson bound on pooled 4-apart rate, converted with common.to_step")
 val("StepWrHi", f"{c.to_step(hi4, 4):.3f}", "95% upper bound", "same")
+
+
 def sci(x):
     """LaTeX-ready scientific notation, e.g. 3\\times10^{-5}."""
     m, e = f"{x:.0e}".split("e")
@@ -98,32 +100,79 @@ if cons:
     log32 = [g["winrate_vs_prev"] for g in gens if g["gen"] in {r["b"] for r in cons}]
     val("ConsPairs", str(len(cons)), "consecutive pairs replayed at 64 sims", "consecutive.json")
     val("ConsFrom", str(min(r["a"] for r in cons)), "first generation of the replay", "consecutive.json")
-    val("ConsWr", f"{wcons / ncons:.3f}", "pooled win rate of the newer generation, 64 sims", "consecutive.json")
-    val("ConsWrLo", f"{c.wilson(wcons, ncons)[0]:.3f}", "95% Wilson lower bound", "consecutive.json")
-    val("ConsWrHi", f"{c.wilson(wcons, ncons)[1]:.3f}", "95% Wilson upper bound", "consecutive.json")
-    val("ConsWrLog", f"{np.mean(log32):.3f}", "same pairs in the training log (32 sims)", "metrics.json: winrate_vs_prev for those generations")
+    val("ConsWr", f"{wcons / ncons:.3f}", "pooled win rate of the newer generation, 64 sims, rescored", "rescored.json: cons64")
+    val("ConsWrLo", f"{c.wilson(wcons, ncons)[0]:.3f}", "95% Wilson lower bound", "rescored.json: cons64")
+    val("ConsWrHi", f"{c.wilson(wcons, ncons)[1]:.3f}", "95% Wilson upper bound", "rescored.json: cons64")
+    val("ConsWrLog", f"{np.mean(log32):.3f}", "same pairs in the training log as recorded (32 sims)", "metrics.json: winrate_vs_prev for those generations")
     first = min(r["a"] for r in cons)
     late = [q for q in c.step4_pairs() if q[0] >= first]
     wl, nl = sum(q[2] for q in late), sum(q[3] for q in late)
     late_elo = -400 * math.log10(nl / wl - 1) / 4
     val("LateStepWr", f"{c.to_step(wl / nl, 4):.3f}", f"per-generation rate from 4-apart pairs within gens {first}-{last['gen']}",
-        "anchored.json: b-a=4, a>=first replayed generation; common.to_step")
+        "rescored.json: anchored, b-a=4, a>=first replayed generation; common.to_step")
     val("LateStepWrLo", f"{c.to_step(c.wilson(wl, nl)[0], 4):.3f}", "95% lower bound", "Wilson, common.to_step")
     val("LateStepWrHi", f"{c.to_step(c.wilson(wl, nl)[1], 4):.3f}", "95% upper bound", "Wilson, common.to_step")
     val("LateStepElo", f"{late_elo:.0f}", "implied Elo per generation in that range", "from LateStepWr")
     byp = {(r["a"], r["b"]): r for r in cons}
     rep = sum(c.elo_from_winrate((byp[(g, g + 1)]["games"] - byp[(g, g + 1)]["wins_a"]) / byp[(g, g + 1)]["games"])
               for g in range(25, 34))
-    val("ReplayChain", f"{rep:+.0f}", "chained Elo from gen 25 to 34 using the 64-sim replay", "consecutive.json, train.py Elo formula")
+    val("ReplayChain", f"{rep:+.0f}", "chained Elo from gen 25 to 34 using the rescored 64-sim replay", "rescored.json: cons64, train.py Elo formula")
     val("HtoHEloTtfTf", f"{c.elo_from_winrate(checks[(34, 25)]['wins'] / checks[(34, 25)]['games']):+.0f}",
-        "Elo difference implied by gen 34 vs gen 25 head-to-head", "strength.json: 66/80 -> Elo")
+        "Elo difference implied by gen 34 vs gen 25 head-to-head", "rescored.json: strength:34:25 -> Elo")
     expect = 9 * late_elo
     sd = c.chained_step_se(config["eval_games"]) * 3
     val("DropZ", f"{(-(chained[25] - chained[34]) - expect) / sd:.1f}",
         "log's 25->34 chained change, in SDs below what LateStepElo predicts", "(elo[34]-elo[25] - 9*LateStepElo) / (StepSE*sqrt(9))")
     val("DropExpect", f"{expect:+.0f}", "expected chained change from 25 to 34 under LateStepElo", "9 * LateStepElo")
     replay_all = sum(c.elo_from_winrate((r["games"] - r["wins_a"]) / r["games"]) for r in cons)
-    val("ReplayChainAll", f"{replay_all:+.0f}", f"replay chained Elo over gens {first}-{last['gen']}", "consecutive.json")
+    fresh = c.anchored("replay32")
+    wf, nf = sum(r["games"] - r["wins_a"] for r in fresh), sum(r["games"] for r in fresh)
+    fix = c.rescored_log()
+    late_fix = sum(fix[r["b"]] for r in cons)
+    val("FreshWr", f"{wf / nf:.3f}", "same pairs, fresh seeds, 32 sims, rescored", "rescored.json: fresh32")
+    val("FreshWrLo", f"{c.wilson(wf, nf)[0]:.3f}", "95% Wilson lower bound", "rescored.json: fresh32")
+    val("FreshWrHi", f"{c.wilson(wf, nf)[1]:.3f}", "95% Wilson upper bound", "rescored.json: fresh32")
+    val("LogFixWr", f"{late_fix / ncons:.3f}", "same pairs in the training log, rescored", "rescored.json: log, those generations")
+    val("LogFixWrLo", f"{c.wilson(late_fix, ncons)[0]:.3f}", "95% Wilson lower bound", "rescored.json: log")
+    val("LogFixWrHi", f"{c.wilson(late_fix, ncons)[1]:.3f}", "95% Wilson upper bound", "rescored.json: log")
+    rec_c = sum(r["games"] - r["recorded_a"] for r in cons)
+    rec_f = sum(r["games"] - r["recorded_a"] for r in fresh)
+    rec_l = round(sum(40 * x for x in log32))
+    val("ConsWrRec", f"{rec_c / ncons:.3f}", "64-sim replay as recorded", "consecutive.json")
+    val("FreshWrRec", f"{rec_f / nf:.3f}", "32-sim fresh replay as recorded", "replay32.json")
+
+    def two_prop(w1, w2, n):
+        p = (w1 + w2) / (2 * n)
+        return (w1 - w2) / n / math.sqrt(p * (1 - p) * 2 / n)
+    val("GapZRec", f"{two_prop(rec_f, rec_l, nf):.1f}", "z of fresh 32-sim replay minus log, as recorded", "two-proportion test, 800 games each")
+    val("GapZFix", f"{two_prop(wf, late_fix, nf):.1f}", "the same z after rescoring", "two-proportion test, 800 games each")
+    pooled = wcons + wf + late_fix
+    val("PooledWr", f"{pooled / (3 * ncons):.3f}", "newer generation, all three rescored sets", "rescored.json: log 25-44, fresh32, cons64")
+    val("PooledWrLo", f"{c.wilson(pooled, 3 * ncons)[0]:.3f}", "95% Wilson lower bound", "same")
+    val("PooledWrHi", f"{c.wilson(pooled, 3 * ncons)[1]:.3f}", "95% Wilson upper bound", "same")
+
+    ch = c.chained_from(fix)
+    for g, n in ((19, "Nineteen"), (25, "TwentyFive"), (34, "ThirtyFour"), (last["gen"], "Final")):
+        val(f"Fix{n}", f"{ch[g]:+,.0f}", f"chained Elo of generation {g}, rescored", "rescored.json: log, train.py Elo formula")
+    val("FixRise", f"{ch[34] - ch[25]:+.0f}", "rescored chained change, generation 25 to 34", "rescored.json: log")
+    lost = ch[last["gen"]] - chained[last["gen"]]
+    val("BiasTotal", f"{lost:,.0f}", "Elo the bug took from the chained sum", "rescored minus recorded, last generation")
+    val("BiasStep", f"{lost / last['gen']:.0f}", "the same per generation", "BiasTotal / 44")
+    ent = {k: v for k, v in c.load("rescored.json").items() if not k.split(":")[0].endswith("_v2")}
+    assert all(v["reproduced"] for v in ent.values())
+    part = lambda p, f: sum(v[f] for k, v in ent.items() if k.split(":")[0] in p)
+    every = {k.split(":")[0] for k in ent}
+    val("RescMatches", str(len(ent)), "matches of this run replayed and rescored; all reproduced", "rescored.json")
+    val("RescGames", f"{part(every, 'games'):,}", "games in them", "rescored.json")
+    val("RescFlips", str(part(every, "to_b")), "games whose winner was wrong, all in favor of side B", "rescored.json: to_b")
+    val("RescFlipsA", str(part(every, "to_a")), "games wrongly given to side A", "rescored.json: to_a")
+    val("LogGames", f"{part({'log'}, 'games'):,}", "games in the training log's matches", "rescored.json: log")
+    val("LogResumed", str(part({"log"}, "resumed")), "of those, games that went on after they had ended", "rescored.json: log, resumed")
+    val("LogFlips", str(part({"log"}, "to_b")), "of those, games given to the wrong side", "rescored.json: log, to_b")
+    val("AnchFlips", str(part({"anchored"}, "to_b")), "wrong results among the anchored games", "rescored.json: anchored, to_b")
+    val("CheckFlips", str(part({"strength"}, "to_b")), "wrong results among the 80-game checks", "rescored.json: strength, to_b")
+    val("CheckGames", str(part({"strength"}, "games")), "games in the 80-game checks", "rescored.json: strength")
+    val("ReplayChainAll", f"{replay_all:+.0f}", f"replay chained Elo over gens {first}-{last['gen']}, rescored", "rescored.json: cons64")
     val("LogChainAll", f"{chained[last['gen']] - chained[first]:+.0f}", "log chained Elo over the same gens", "metrics.json")
 else:
     for name in ("ConsPairs", "ConsFrom", "ConsWr", "ConsWrLo", "ConsWrHi", "ConsWrLog"):
@@ -149,7 +198,8 @@ import torch  # noqa: E402  (parameter count from the real network)
 import sys  # noqa: E402
 sys.path.insert(0, str(c.HERE.parents[2] / "trainer"))
 from alphago_lite.net import PolicyValueNet  # noqa: E402
-val("NParams", f"{sum(p.numel() for p in PolicyValueNet().parameters()):,}", "network parameters", "trainer/alphago_lite/net.py (counted)")
+val("NParams", f"{sum(p.numel() for n, p in PolicyValueNet().named_parameters() if not n.startswith('o_')):,}",
+    "network parameters", "trainer/alphago_lite/net.py (counted without the ownership head added after this run)")
 
 bench = {k: json.loads((c.BENCH / f"result_{k}.json").read_text()) for k in ("python", "swift", "browser")}
 val("BenchPositions", str(len(bench["python"]["cases"])), "benchmark positions", "bench/result_python.json")
