@@ -1,0 +1,52 @@
+[
+ {
+  "gen": 51,
+  "vs": 44,
+  "wins": 54,
+  "games": 80,
+  "sims": 160,
+  "vs_run": "runs/main",
+  "pass_rule": true,
+  "vs_pass_rule": false
+ },
+ {
+  "gen": 51,
+  "vs": 44,
+  "wins": 53,
+  "games": 80,
+  "sims": 160,
+  "vs_run": "runs/main",
+  "pass_rule": true,
+  "vs_pass_rule": true
+ },
+ {
+  "gen": 107,
+  "vs": 44,
+  "wins": 76,
+  "games": 80,
+  "sims": 160,
+  "vs_run": "runs/main",
+  "pass_rule": true,
+  "vs_pass_rule": false
+ },
+ {
+  "gen": 107,
+  "vs": 51,
+  "wins": 77,
+  "games": 80,
+  "sims": 160,
+  "vs_run": null,
+  "pass_rule": true,
+  "vs_pass_rule": true
+ },
+ {
+  "gen": 107,
+  "vs": 0,
+  "wins": 80,
+  "games": 80,
+  "sims": 64,
+  "vs_run": "runs/main",
+  "pass_rule": true,
+  "vs_pass_rule": false
+ }
+]

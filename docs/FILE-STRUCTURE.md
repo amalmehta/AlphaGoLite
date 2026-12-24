@@ -8,7 +8,9 @@ AlphaGoLite/
 │   ├── SYSTEM-DESIGN.md          architecture, flows, decisions, limits
 │   ├── FILE-STRUCTURE.md         this file
 │   └── images/                   screenshots and the training chart used in the README
-├── .github/workflows/pages.yml   tests + deploys web/ to GitHub Pages
+├── .github/workflows/
+│   ├── tests.yml                 Python and web tests, on every push to main and pull request
+│   └── pages.yml                 web tests, then deploys web/ to GitHub Pages
 ├── web/                          the website (static, no build step)
 │   ├── index.html                page layout: Play, AI vs AI, Training, feedback dialog
 │   ├── style.css                 light/dark theme, phone layout
@@ -17,6 +19,7 @@ AlphaGoLite/
 │   │   ├── go.js                 rules (port of go.py / Go.swift)
 │   │   ├── mcts.js               tree search (port of mcts.py / MCTS.swift)
 │   │   ├── worker.js             Web Worker: ONNX network + search
+│   │   ├── evalworker.js         helper worker: one more thread running the network
 │   │   ├── board.js              canvas board drawing
 │   │   └── app.js                the three tabs and the feedback tab
 │   ├── model/alphagolite.onnx    the trained network
@@ -49,6 +52,7 @@ AlphaGoLite/
 │   │   ├── make_test_vectors.py  rule-parity vectors for the Swift tests
 │   │   └── plot_training.py      draws docs/images/training.png from metrics.json
 │   ├── tests/test_go.py          pytest suite
+│   ├── results/v2/               generations 45–107: metrics, head-to-head results, GNU Go games
 │   └── runs/                     (not committed) weights, samples, metrics per run
 └── MacApp/                       Swift: the AlphaGo Lite Mac app
     ├── Package.swift

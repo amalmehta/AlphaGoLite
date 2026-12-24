@@ -8,7 +8,9 @@ A 9×9 Go engine built on the AlphaGo Zero algorithm. It taught itself from scra
 |---|---|
 | ![AI vs AI replay](docs/images/watch.png) | ![Training dashboard](docs/images/training-view.png) |
 
-![Training progress](docs/images/training.png)
+![Generation 107 against earlier generations and GNU Go, and the training losses over 107 generations](docs/images/training-107.png)
+
+The website runs generation 107. At 400 simulations a move it won 32 of 40 games against GNU Go 3.8 at that program's weakest level; generation 44, which the Mac app still runs, lost all 40. Every result is in [`trainer/results/v2/`](trainer/results/v2/).
 
 ```mermaid
 flowchart LR
