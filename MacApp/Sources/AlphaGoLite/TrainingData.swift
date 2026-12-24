@@ -39,6 +39,8 @@ struct TrainingMetrics: Decodable {
     let exportedGen: Int?
     let strengthChecks: [StrengthCheck]?
     let config: Config?
+    /// Set by trainer/alphago_lite/rescored.py when the match results are the corrected ones.
+    let rescored: Bool?
 
     static func load(_ url: URL) throws -> TrainingMetrics {
         let d = JSONDecoder()

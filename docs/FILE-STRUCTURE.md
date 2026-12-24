@@ -50,6 +50,7 @@ AlphaGoLite/
 │   │   ├── anchored_eval.py      many generation pairs, for fitting one rating per generation
 │   │   ├── gnugo_match.py        a generation vs GNU Go 3.8 over GTP
 │   │   ├── make_test_vectors.py  rule-parity vectors for the Swift tests
+│   │   ├── rescored.py           corrects match results in the exported metrics.json (experiment 03)
 │   │   └── plot_training.py      draws docs/images/training.png from metrics.json
 │   ├── tests/test_go.py          pytest suite
 │   ├── results/v2/               generations 45–107: metrics, head-to-head results, GNU Go games

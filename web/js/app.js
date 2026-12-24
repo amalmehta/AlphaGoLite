@@ -443,7 +443,7 @@ class Watch {
 class Training {
   constructor() {
     this.charts = [];
-    fetch("data/metrics.json?v=4").then((r) => r.json()).then((m) => this.render(m, "The training run behind the network on this site"))
+    fetch("data/metrics.json?v=5").then((r) => r.json()).then((m) => this.render(m, "The training run behind the network on this site"))
       .catch(() => { $("tiles").textContent = "No training metrics found."; });
     $("metrics-file").onchange = async (e) => {
       const f = e.target.files[0];
@@ -491,7 +491,7 @@ class Training {
     }));
     line("len-chart", [{ data: t.map((g) => ({ x: g.gen, y: g.avg_game_length })), borderColor: accent, pointRadius: 2 }]);
     const c = m.config || {};
-    $("config-note").textContent = `${source}. Settings: ${c.games_per_gen} games per generation, ${c.sims} simulations per full search, ${c.workers} self-play workers. Chained Elo measures each generation against the one before it; the head-to-head games are the more reliable measure.`;
+    $("config-note").textContent = `${source}. Settings: ${c.games_per_gen} games per generation, ${c.sims} simulations per full search, ${c.workers} self-play workers. Chained Elo measures each generation against the one before it; the head-to-head games are the more reliable measure.${m.rescored ? " Match results were rescored in December 2026, after a bug in the match code had let the older network play on after some games had ended." : ""}`;
   }
 }
 

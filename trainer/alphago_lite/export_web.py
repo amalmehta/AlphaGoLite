@@ -4,7 +4,7 @@
 
 Writes:
   model/alphagolite.onnx  the network, for ONNX Runtime Web
-  data/metrics.json       per-generation metrics + head-to-head checks
+  data/metrics.json       per-generation metrics + head-to-head checks (match results corrected by rescored.py)
   data/games.json         sample self-play games for the replay viewer
 """
 import argparse
@@ -18,6 +18,7 @@ import torch
 from .export_app import pick_games
 from .go import NUM_PLANES, N
 from .net import load_net
+from .rescored import correct
 
 
 def export_onnx(weights, out_path):
@@ -62,7 +63,7 @@ def main():
     checks = json.loads(strength.read_text()) if strength.exists() else []
     metrics["strength_checks"] = [c for c in checks if c["gen"] == gen]
     (out / "data").mkdir(parents=True, exist_ok=True)
-    (out / "data" / "metrics.json").write_text(json.dumps(metrics))
+    (out / "data" / "metrics.json").write_text(json.dumps(correct(metrics)))
     games = pick_games(run)
     (out / "data" / "games.json").write_text(json.dumps({"games": games}))
     print(f"wrote metrics and {len(games)} replay games to {out / 'data'}")

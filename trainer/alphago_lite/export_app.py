@@ -4,7 +4,7 @@
 
 Writes:
   AlphaGoLite.mlpackage   the latest network, as Core ML
-  metrics.json            the run's per-generation metrics (Training dashboard)
+  metrics.json            the run's per-generation metrics (Training dashboard; match results corrected by rescored.py)
   games.json              sample self-play games from early, middle and late
                           generations (AI vs AI replay)
 """
@@ -19,6 +19,7 @@ import torch
 
 from .go import NUM_PLANES, N
 from .net import load_net
+from .rescored import correct
 
 
 class _Wrapped(torch.nn.Module):
@@ -94,7 +95,7 @@ def main():
     strength = run / "strength.json"
     checks = json.loads(strength.read_text()) if strength.exists() else []
     metrics["strength_checks"] = [c for c in checks if c["gen"] == gen]
-    (out / "metrics.json").write_text(json.dumps(metrics))
+    (out / "metrics.json").write_text(json.dumps(correct(metrics)))
     games = pick_games(run)
     (out / "games.json").write_text(json.dumps({"games": games}))
     print(f"wrote metrics ({len(metrics['generations'])} generations) and {len(games)} replay games to {out}")

@@ -138,10 +138,12 @@ each move, or plays a new game live with the trained network.
 
 - Before it, generation 34 beat 25 (67/80) and 30 (58/80). Each release has beaten the
   generations it was tested against.
-- The chained Elo on the dashboards is as recorded, and too low. Until December 2026 the
-  match code let one side play on after a game had ended, always against the newer
-  network, which cost about 47 Elo a generation. Rescored, generation 44 is at +2,324
-  instead of +252, with no decline after generation 25. The table above is rescored. See
+- The match results on the dashboards, and in the table above, are rescored. Until
+  December 2026 the match code let one side play on after a game had ended, always
+  against the newer network in the training log, which cost about 47 Elo a generation.
+  Rescored, generation 44 is at +2,324 instead of +252, with no decline after generation
+  25. `trainer/alphago_lite/rescored.py` corrects the exported copies, and the raw logs
+  keep what was recorded. See
   [experiment 03](../paper/alphago-lite/ideas/experiments/03_match_endings/findings.md).
 - Against an outside engine the network is weak: at 400 simulations a move, generation 44
   lost all 40 games to GNU Go 3.8 at its easiest level (level 1).

@@ -134,7 +134,7 @@ struct TrainingView: View {
         }
 
         if let c = m.config {
-            Text("Settings: \(c.gamesPerGen ?? 0) games per generation, \(c.sims ?? 0) simulations per full search, \(c.workers ?? 0) self-play workers. Elo is chained from head-to-head matches between consecutive generations, so it measures progress, not strength against humans.")
+            Text("Settings: \(c.gamesPerGen ?? 0) games per generation, \(c.sims ?? 0) simulations per full search, \(c.workers ?? 0) self-play workers. Elo is chained from head-to-head matches between consecutive generations, so it measures progress, not strength against humans.\(m.rescored == true ? " Match results were rescored in December 2026, after a bug in the match code had let the older network play on after some games had ended." : "")")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
